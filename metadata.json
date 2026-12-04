@@ -1,0 +1,6 @@
+{
+  "name": "PDFNova",
+  "description": "Every PDF Tool. One Powerful Workspace. Edit, convert, compress, organize, OCR, and understand your PDFs with AI.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
