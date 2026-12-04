@@ -40,14 +40,8 @@ interface AdminOverviewData {
     aiModel: string;
     retentionHours: number;
     maxUploadMbFree: number;
-    maxUploadMbPro: number;
     dailyJobsFree: number;
     dailyAiFree: number;
-    pricing: {
-      freePrice: number;
-      proPriceMonthly: number;
-      teamPriceMonthly: number;
-    };
   };
 }
 
@@ -83,7 +77,7 @@ export function AdminDashboard() {
     fetchOverview();
   }, []);
 
-  const handleUpdateUser = async (uid: string, updates: { plan?: string; role?: string }) => {
+  const handleUpdateUser = async (uid: string, updates: { role?: string }) => {
     setError('');
     setNotice('');
     try {
@@ -226,7 +220,7 @@ export function AdminDashboard() {
               )}
             </div>
 
-            {/* AI Provider, Limits & Pricing Config */}
+            {/* AI Provider & Limits Config */}
             {settingsForm && (
               <form
                 onSubmit={handleSaveSettings}
@@ -234,7 +228,7 @@ export function AdminDashboard() {
               >
                 <div className="flex items-center justify-between">
                   <h2 className="font-display text-base font-bold text-slate-900 dark:text-white">
-                    AI Provider, Usage Limits & Pricing
+                    AI Provider &amp; Usage Limits
                   </h2>
                   <button
                     type="submit"
@@ -246,7 +240,7 @@ export function AdminDashboard() {
                   </button>
                 </div>
 
-                <div className="grid sm:grid-cols-3 gap-4 text-xs">
+                <div className="grid sm:grid-cols-2 gap-4 text-xs">
                   <div>
                     <label className="block font-medium text-slate-600 dark:text-slate-300 mb-1">
                       Default AI Model
@@ -276,7 +270,7 @@ export function AdminDashboard() {
                   </div>
                   <div>
                     <label className="block font-medium text-slate-600 dark:text-slate-300 mb-1">
-                      Free AI Daily Cap
+                      Daily AI Request Cap
                     </label>
                     <input
                       type="number"
@@ -290,7 +284,7 @@ export function AdminDashboard() {
                   </div>
                   <div>
                     <label className="block font-medium text-slate-600 dark:text-slate-300 mb-1">
-                      Free Upload Limit (MB)
+                      Max Upload Limit (MB)
                     </label>
                     <input
                       type="number"
@@ -302,63 +296,22 @@ export function AdminDashboard() {
                       className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2"
                     />
                   </div>
-                  <div>
-                    <label className="block font-medium text-slate-600 dark:text-slate-300 mb-1">
-                      Pro Price ($/mo)
-                    </label>
-                    <input
-                      type="number"
-                      min={1}
-                      value={settingsForm.pricing.proPriceMonthly}
-                      onChange={(e) =>
-                        setSettingsForm({
-                          ...settingsForm,
-                          pricing: {
-                            ...settingsForm.pricing,
-                            proPriceMonthly: Number(e.target.value),
-                          },
-                        })
-                      }
-                      className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2"
-                    />
-                  </div>
-                  <div>
-                    <label className="block font-medium text-slate-600 dark:text-slate-300 mb-1">
-                      Team Price ($/mo)
-                    </label>
-                    <input
-                      type="number"
-                      min={1}
-                      value={settingsForm.pricing.teamPriceMonthly}
-                      onChange={(e) =>
-                        setSettingsForm({
-                          ...settingsForm,
-                          pricing: {
-                            ...settingsForm.pricing,
-                            teamPriceMonthly: Number(e.target.value),
-                          },
-                        })
-                      }
-                      className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2"
-                    />
-                  </div>
                 </div>
               </form>
             )}
           </div>
 
-          {/* User & Subscription Management */}
+          {/* User Management */}
           <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-x-auto">
             <div className="px-6 py-4 border-b border-slate-200 dark:border-slate-800">
               <h2 className="font-display text-base font-bold text-slate-900 dark:text-white">
-                User & Subscription Management
+                User Management
               </h2>
             </div>
             <table className="w-full text-left text-xs">
               <thead className="border-b border-slate-200 dark:border-slate-800 text-slate-500">
                 <tr>
                   <th className="py-3 px-4 font-semibold">Email</th>
-                  <th className="py-3 px-4 font-semibold">Plan</th>
                   <th className="py-3 px-4 font-semibold">Role</th>
                   <th className="py-3 px-4 font-semibold text-right">Jobs</th>
                   <th className="py-3 px-4 font-semibold text-right">AI Calls</th>
@@ -368,18 +321,6 @@ export function AdminDashboard() {
                 {data.analytics.users.map((u) => (
                   <tr key={u.uid}>
                     <td className="py-3 px-4 font-medium text-slate-900 dark:text-white">{u.email}</td>
-                    <td className="py-3 px-4">
-                      <select
-                        value={u.plan}
-                        aria-label={`Plan for ${u.email}`}
-                        onChange={(e) => handleUpdateUser(u.uid, { plan: e.target.value })}
-                        className="rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-2 py-1 text-xs"
-                      >
-                        <option value="free">free</option>
-                        <option value="pro">pro</option>
-                        <option value="team">team</option>
-                      </select>
-                    </td>
                     <td className="py-3 px-4">
                       <select
                         value={u.role}

@@ -81,18 +81,11 @@ app.get('/api/health', (_req, res) => {
 
 app.get('/api/config/public', async (_req, res) => {
   const settings = await getSystemSettings();
-  const billingConfigured = Boolean(
-    process.env.STRIPE_SECRET_KEY &&
-      (process.env.STRIPE_PRO_PRICE_ID || process.env.STRIPE_TEAM_PRICE_ID)
-  );
   res.json({
     retentionHours: settings.retentionHours,
     maxUploadMbFree: settings.maxUploadMbFree,
-    maxUploadMbPro: settings.maxUploadMbPro,
     dailyJobsFree: settings.dailyJobsFree,
     dailyAiFree: settings.dailyAiFree,
-    pricing: settings.pricing,
-    billingConfigured,
     aiModel: settings.aiModel,
   });
 });
@@ -396,11 +389,6 @@ app.post(
     const ownerUid = req.user?.uid || `guest:${req.ip || 'anon'}`;
     try {
       const settings = await getSystemSettings();
-      if (req.userRecord && req.userRecord.plan === 'free' && req.userRecord.aiRequestsUsed >= settings.dailyAiFree) {
-        return res.status(429).json({
-          error: `Free plan AI request limit (${settings.dailyAiFree}) reached. Upgrade to Pro for expanded capacity.`,
-        });
-      }
 
       const filesMap = (req.files || {}) as Record<string, Express.Multer.File[]>;
       const primaryFile = filesMap.file?.[0];
@@ -697,48 +685,6 @@ app.patch('/api/account/profile', requireAuth, async (req: AuthRequest, res: Res
     res.json({ user: rows[0] });
   } catch {
     res.status(500).json({ error: 'Failed to update profile.' });
-  }
-});
-
-// Real billing endpoint: only activates checkout when Stripe credentials are configured
-app.post('/api/billing/checkout', requireAuth, async (req: AuthRequest, res: Response) => {
-  const plan = String(req.body?.plan || 'pro');
-  const stripeKey = process.env.STRIPE_SECRET_KEY;
-  const priceId =
-    plan === 'team' ? process.env.STRIPE_TEAM_PRICE_ID : process.env.STRIPE_PRO_PRICE_ID;
-
-  if (!stripeKey || !priceId) {
-    return res.status(503).json({
-      error:
-        'Live billing checkout is not configured yet. Set STRIPE_SECRET_KEY and plan price IDs in server secrets to enable real subscription checkout.',
-    });
-  }
-
-  try {
-    const appUrl = process.env.APP_URL || `${req.protocol}://${req.get('host')}`;
-    const body = new URLSearchParams({
-      mode: 'subscription',
-      'line_items[0][price]': priceId,
-      'line_items[0][quantity]': '1',
-      customer_email: req.userRecord?.email || '',
-      success_url: `${appUrl}/?checkout=success`,
-      cancel_url: `${appUrl}/?checkout=cancel`,
-    });
-    const stripeResp = await fetch('https://api.stripe.com/v1/checkout/sessions', {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${stripeKey}`,
-        'Content-Type': 'application/x-www-form-urlencoded',
-      },
-      body: body.toString(),
-    });
-    const stripeJson = (await stripeResp.json()) as { url?: string; error?: { message?: string } };
-    if (!stripeResp.ok || !stripeJson.url) {
-      return res.status(400).json({ error: stripeJson.error?.message || 'Stripe checkout failed.' });
-    }
-    res.json({ checkoutUrl: stripeJson.url });
-  } catch {
-    res.status(500).json({ error: 'Unable to reach billing provider.' });
   }
 });
 

@@ -15,12 +15,6 @@ function PdfNovaShell() {
   const [preloadedFiles, setPreloadedFiles] = useState<File[]>([]);
   const [publicConfig, setPublicConfig] = useState({
     retentionHours: 24,
-    billingConfigured: false,
-    pricing: {
-      freePrice: 0,
-      proPriceMonthly: 14,
-      teamPriceMonthly: 39,
-    },
   });
 
   useEffect(() => {
@@ -30,8 +24,6 @@ function PdfNovaShell() {
         if (data) {
           setPublicConfig({
             retentionHours: data.retentionHours ?? 24,
-            billingConfigured: Boolean(data.billingConfigured),
-            pricing: data.pricing ?? { freePrice: 0, proPriceMonthly: 14, teamPriceMonthly: 39 },
           });
         }
       })
@@ -58,7 +50,6 @@ function PdfNovaShell() {
           <HomePage
             onNavigate={handleNavigate}
             onQuickUploadFile={handleQuickUploadFile}
-            pricingConfig={publicConfig.pricing}
             retentionHours={publicConfig.retentionHours}
           />
         )}
@@ -78,20 +69,7 @@ function PdfNovaShell() {
         )}
         {view.type === 'student' && <StudentStudio />}
         {view.type === 'workspace' && <FileWorkspace />}
-        {view.type === 'pricing' && (
-          <AccountAndBillingView
-            mode="pricing"
-            pricingConfig={publicConfig.pricing}
-            billingConfigured={publicConfig.billingConfigured}
-          />
-        )}
-        {view.type === 'account' && (
-          <AccountAndBillingView
-            mode="account"
-            pricingConfig={publicConfig.pricing}
-            billingConfigured={publicConfig.billingConfigured}
-          />
-        )}
+        {view.type === 'account' && <AccountAndBillingView />}
         {view.type === 'admin' && <AdminDashboard />}
       </main>
       <AuthModal />

@@ -11,11 +11,11 @@
 </p>
 
 <p>
-  <a href="https://ais-pre-dqsv6c4yb4pj5uozhensza-524577821568.asia-southeast1.run.app">
-    <img src="https://img.shields.io/badge/Live_Workspace-Launch_App-0ea5e9?style=for-the-badge&logo=googlechrome&logoColor=white" alt="Live Workspace" />
+  <a href="https://pdfluxe.vercel.app/">
+    <img src="https://img.shields.io/badge/Live_Preview-pdfluxe.vercel.app-0ea5e9?style=for-the-badge&logo=vercel&logoColor=white" alt="Live Preview" />
   </a>
   <a href="#10-api-documentation">
-    <img src="https://img.shields.io/badge/API_Reference-21_Endpoints-1e293b?style=for-the-badge&logo=express&logoColor=38bdf8" alt="API Reference" />
+    <img src="https://img.shields.io/badge/API_Reference-20_Endpoints-1e293b?style=for-the-badge&logo=express&logoColor=38bdf8" alt="API Reference" />
   </a>
   <a href="#6-installation--setup">
     <img src="https://img.shields.io/badge/Setup-Local_&_Cloud-0f172a?style=for-the-badge&logo=postgresql&logoColor=38bdf8" alt="Setup Guide" />
@@ -52,8 +52,7 @@
 
 | Environment | URL | Notes |
 | :--- | :--- | :--- |
-| **Shared Production Preview** | [`ais-pre-...run.app`](https://ais-pre-dqsv6c4yb4pj5uozhensza-524577821568.asia-southeast1.run.app) | Publicly hosted workspace |
-| **Development Preview** | [`ais-dev-...run.app`](https://ais-dev-dqsv6c4yb4pj5uozhensza-524577821568.asia-southeast1.run.app) | Active container build |
+| **Live Preview** | [`https://pdfluxe.vercel.app/`](https://pdfluxe.vercel.app/) | Publicly hosted workspace |
 
 > **Repository Status Note:** `package.json` is configured with `"version": "0.0.0"` and `"private": true`, and no `LICENSE` file or CI workflow badge is currently configured in this repository.
 
@@ -78,11 +77,11 @@ All captures below were recorded from the running application at desktop (`1440�
 <table>
   <tr>
     <td width="50%" valign="top">
-      <img src=".playwright-cli/r2-final-desktop.png" alt="PDFNova Homepage and Hero Dropzone (Light Mode)" width="100%" />
+      <img src=".playwright-cli/r3-desktop.png" alt="PDFNova Homepage and Hero Dropzone (Light Mode)" width="100%" />
       <p align="center"><strong>Landing &amp; Hero Dropzone (Light Mode)</strong><br /><sub>Instant drag-and-drop routing, tool search, and 53-tool catalog</sub></p>
     </td>
     <td width="50%" valign="top">
-      <img src=".playwright-cli/r1-dark-desktop.png" alt="PDFNova Homepage (Dark Mode)" width="100%" />
+      <img src=".playwright-cli/r3-dark-desktop.png" alt="PDFNova Homepage (Dark Mode)" width="100%" />
       <p align="center"><strong>Dark Developer Theme</strong><br /><sub>Persistent light/dark palette synced across navigation, canvas, and tools</sub></p>
     </td>
   </tr>
@@ -134,11 +133,11 @@ Implemented in `src/utils/localPdfProcessor.ts` using `pdf-lib` directly inside 
 - **Academic Cover Page Generator:** Produces clean title pages with institution, course, subtitle, author, and date metadata.
 - **Textbook Scan OCR:** Recognizes scanned pages in Malayalam, Hindi, English, and other languages using Tesseract.js and multimodal Gemini Vision.
 
-### File Workspace, Auth, Billing & Admin Console
+### File Workspace, Auth & Admin Console
 - **File Manager (`FileWorkspace.tsx`):** Persistent document storage per authenticated user, search & MIME filtering, PDF.js modal preview, rename, delete, processing job history, and multi-file batch ZIP export.
 - **Authentication (`AuthContext.tsx` & `AuthModal.tsx`):** Firebase Authentication with Google Sign-In, Email/Password registration, login, and password reset, backed by server-side ID token verification via `firebase-admin`.
-- **Subscriptions (`AccountAndBillingView.tsx`):** Configurable Free, Pro, and Team tiers. Live Stripe Checkout (`/api/billing/checkout`) activates strictly when `STRIPE_SECRET_KEY` and Stripe Price IDs are configured (no simulated checkouts).
-- **Admin Dashboard (`AdminDashboard.tsx`):** Role-protected telemetry for total/active users, job failure tracking, storage volume, tool usage breakdown, user role/plan management, audit logs, and live platform settings (AI model, retention hours, upload caps, free quotas, pricing).
+- **Account Settings (`AccountAndBillingView.tsx`):** Profile and workspace management paired with per-user job, AI call, and storage metrics.
+- **Admin Dashboard (`AdminDashboard.tsx`):** Role-protected telemetry for total/active users, job failure tracking, storage volume, tool usage breakdown, user role management, audit logs, and live platform settings (AI model, retention hours, upload caps, and daily request caps).
 
 ---
 
@@ -175,7 +174,7 @@ npm install
 ```bash
 cp .env.example .env
 ```
-Populate `.env` with your Gemini API key, PostgreSQL connection variables (`SQL_HOST`, `SQL_DB_NAME`, `SQL_USER`, `SQL_PASSWORD`, `SQL_ADMIN_USER`, `SQL_ADMIN_PASSWORD`), and optional admin/Stripe variables (see [Section 7](#7-environment-variables)).
+Populate `.env` with your Gemini API key, PostgreSQL connection variables (`SQL_HOST`, `SQL_DB_NAME`, `SQL_USER`, `SQL_PASSWORD`, `SQL_ADMIN_USER`, `SQL_ADMIN_PASSWORD`), and optional `ADMIN_EMAILS` (see [Section 7](#7-environment-variables)).
 
 Ensure `firebase-applet-config.json` is present in the repository root for Firebase client initialization (`src/lib/firebase.ts`).
 
@@ -225,11 +224,6 @@ APP_URL="MY_APP_URL"
 
 # Optional comma-separated list of administrator email addresses
 ADMIN_EMAILS=""
-
-# Optional Stripe billing configuration (only active when configured)
-STRIPE_SECRET_KEY=""
-STRIPE_PRO_PRICE_ID=""
-STRIPE_TEAM_PRICE_ID=""
 ```
 
 ### Variable Reference
@@ -237,7 +231,7 @@ STRIPE_TEAM_PRICE_ID=""
 | Variable | Required | Used In | Purpose |
 | :--- | :---: | :--- | :--- |
 | `GEMINI_API_KEY` | Yes | `src/services/aiService.ts` | Server-side credential for `@google/genai` analysis and multimodal OCR |
-| `APP_URL` | Recommended | `server.ts` | Base public URL for Stripe checkout success/cancel redirect URLs |
+| `APP_URL` | Recommended | `server.ts` | Base public URL where the application is hosted |
 | `SQL_HOST` | Yes | `src/db/index.ts`, `src/db/drizzle.config.ts` | PostgreSQL / Cloud SQL host address |
 | `SQL_DB_NAME` | Yes | `src/db/index.ts`, `src/db/drizzle.config.ts` | Target PostgreSQL database name |
 | `SQL_USER` | Yes | `src/db/index.ts` | Runtime database user for `pg.Pool` |
@@ -245,9 +239,6 @@ STRIPE_TEAM_PRICE_ID=""
 | `SQL_ADMIN_USER` | For migrations | `src/db/drizzle.config.ts` | Admin database user for `drizzle-kit` schema pushes |
 | `SQL_ADMIN_PASSWORD` | For migrations | `src/db/drizzle.config.ts` | Admin database password for `drizzle-kit` |
 | `ADMIN_EMAILS` | Optional | `src/middleware/auth.ts` | Comma-separated emails automatically assigned the `admin` role |
-| `STRIPE_SECRET_KEY` | Optional | `server.ts` | Stripe secret key enabling live subscription checkout sessions |
-| `STRIPE_PRO_PRICE_ID` | Optional | `server.ts` | Stripe recurring Price ID for the Pro tier |
-| `STRIPE_TEAM_PRICE_ID` | Optional | `server.ts` | Stripe recurring Price ID for the Team tier |
 | `NODE_ENV` | Runtime | `server.ts` | Set to `production` to serve built `dist/` static assets |
 
 ---
@@ -271,15 +262,15 @@ STRIPE_TEAM_PRICE_ID=""
     ├── main.tsx                 # React 19 root mount
     ├── assets/images/           # Editorial raster visuals used on the landing page
     ├── components/              # UI modules:
-    │   ├── HomePage.tsx             # Landing hero, dropzone, catalog filter, FAQ, pricing
+    │   ├── HomePage.tsx             # Landing hero, dropzone, catalog filter, FAQ, footer
     │   ├── Navbar.tsx               # Top bar, Tools/AI dropdowns, theme toggle, mobile drawer
     │   ├── ToolWorkbench.tsx        # Unified workspace for all 53 tools + options + results
     │   ├── PdfCanvasPreview.tsx     # Interactive PDF.js renderer with click/drag overlays
     │   ├── AiWorkspace.tsx          # 13-mode Gemini Document Intelligence UI
     │   ├── StudentStudio.tsx        # Study pack, PDF builder, cover generator, OCR studio
     │   ├── FileWorkspace.tsx        # Saved documents, preview modal, batch ZIP, job history
-    │   ├── AccountAndBillingView.tsx# Profile settings, plan limits, Stripe checkout trigger
-    │   ├── AdminDashboard.tsx       # Metrics, user plan/role editor, audit logs, settings
+    │   ├── AccountAndBillingView.tsx# Profile settings and usage statistics dashboard
+    │   ├── AdminDashboard.tsx       # Metrics, user role editor, audit logs, settings
     │   ├── AuthModal.tsx            # Google Sign-In, Email/Password auth, password reset
     │   └── SafeMarkdown.tsx         # XSS-safe React AST Markdown renderer via marked.lexer()
     ├── context/
@@ -324,7 +315,7 @@ All API routes are hosted by `server.ts` on port `3000`. Authenticated endpoints
 | Method | Endpoint | Auth | Parameters / Payload | Description |
 | :--- | :--- | :--- | :--- | :--- |
 | `GET` | `/api/health` | Public | — | Service liveness check (`{ ok, service, timestamp }`) |
-| `GET` | `/api/config/public` | Public | — | Returns retention hours, max upload caps, quotas, pricing, and whether Stripe billing is active |
+| `GET` | `/api/config/public` | Public | — | Returns retention hours, upload limits, daily caps, and active AI model |
 | `GET` | `/api/sample-pdf` | Public | — | Streams a generated 3-page sample PDF (`PDFNova_Sample_Report.pdf`) |
 | `POST` | `/api/pdf/inspect` | Public | `multipart/form-data` (`file`) | Returns page count, dimensions, rotations, text previews, link count, AcroForm fields, and metadata |
 | `POST` | `/api/pdf/process/:toolId` | Optional | `multipart/form-data` (`files[]`, JSON `options`) | Executes any of the 53 tools, persists metadata if signed in, and returns byte metrics + token-signed download URL |
@@ -349,11 +340,10 @@ All API routes are hosted by `server.ts` on port `3000`. Authenticated endpoints
 | `DELETE` | `/api/workspace/files/:fileKey` | `requireAuth` | — | Deletes a user's document record and removes the stored file from disk |
 | `POST` | `/api/workspace/batch-zip` | `requireAuth` | JSON `{ fileKeys: string[] }` | Bundles multiple user-owned files into `pdfnova_workspace_bundle.zip` |
 | `GET` | `/api/account/profile` | `requireAuth` | — | Fetches the authenticated user's profile, plan, and usage counters |
-| `PATCH` | `/api/account/profile` | `requireAuth` | JSON `{ displayName, teamName }` | Updates display name and team workspace name |
-| `POST` | `/api/billing/checkout` | `requireAuth` | JSON `{ plan: 'pro' \| 'team' }` | Creates a Stripe Checkout session when Stripe secrets are configured; returns `503` otherwise |
+| `PATCH` | `/api/account/profile` | `requireAuth` | JSON `{ displayName, teamName }` | Updates display name and workspace name |
 | `GET` | `/api/admin/overview` | `requireAdmin` | — | Returns user stats, job metrics, tool usage breakdown, audit logs, and system settings |
-| `PATCH` | `/api/admin/users/:uid` | `requireAdmin` | JSON `{ plan?, role? }` | Updates a user's subscription tier or role (`user` / `admin`) |
-| `PATCH` | `/api/admin/settings` | `requireAdmin` | JSON settings object | Persists platform configuration (AI model, retention TTL, upload limits, quotas, pricing) |
+| `PATCH` | `/api/admin/users/:uid` | `requireAdmin` | JSON `{ role? }` | Updates a user's role (`user` / `admin`) |
+| `PATCH` | `/api/admin/settings` | `requireAdmin` | JSON settings object | Persists platform configuration (AI model, retention TTL, upload limits, daily caps) |
 
 #### Example: Process a PDF via API
 ```bash
@@ -390,7 +380,7 @@ PDFNova serves both the compiled Vite frontend (`dist/`) and the Express API (`s
    - Use a persistent container platform such as **Google Cloud Run** or a managed Node host rather than short-lived serverless functions so Ghostscript workloads, `/tmp/pdfnova_storage`, and the 15-minute file-expiration cleanup interval operate reliably.
 2. **Database & Secrets:**
    - Attach your PostgreSQL / Cloud SQL database and run `npx drizzle-kit push --config=src/db/drizzle.config.ts`.
-   - Set `NODE_ENV=production`, `GEMINI_API_KEY`, `APP_URL`, database credentials, and optional `ADMIN_EMAILS` / Stripe keys.
+   - Set `NODE_ENV=production`, `GEMINI_API_KEY`, `APP_URL`, database credentials, and optional `ADMIN_EMAILS`.
 3. **Build & Run:**
    ```bash
    npm run build
@@ -414,11 +404,7 @@ Refer to `DEPLOYMENT.md` for additional architecture notes.
 - [x] File Manager with batch ZIP export and role-protected Admin Console
 - [x] Unit and engine test suite (`pdfToolCatalog.test.ts`, `pdfSecurity.test.ts`, `pdfEngine.test.ts`)
 
-### Configurable / Optional Integrations
-- [ ] Live subscription checkout activation (supported via `/api/billing/checkout`; requires configuring `STRIPE_SECRET_KEY`, `STRIPE_PRO_PRICE_ID`, and `STRIPE_TEAM_PRICE_ID`)
-
 ### Planned Improvements
-- [ ] Stripe webhook listener for automatic subscription tier synchronization upon invoice renewal/cancellation
 - [ ] Shared team workspace invitation links and multi-user document ACLs
 - [ ] Cloud object storage adapter (GCS / S3) for long-term workspace retention beyond ephemeral container disk
 - [ ] Full browser E2E test suite integrated into CI
@@ -456,6 +442,6 @@ No `LICENSE` file is currently included in this repository, and `package.json` i
 
 **PDFNova** — *Every PDF Tool. One Powerful Workspace.*
 
-[Launch Live App](https://ais-pre-dqsv6c4yb4pj5uozhensza-524577821568.asia-southeast1.run.app)
+[Launch Live App](https://pdfluxe.vercel.app/)
 
 </div>

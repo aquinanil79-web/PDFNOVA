@@ -19,7 +19,6 @@ export type AppView =
   | { type: 'ai'; initialTab?: string }
   | { type: 'student' }
   | { type: 'workspace' }
-  | { type: 'pricing' }
   | { type: 'account' }
   | { type: 'admin' };
 
@@ -181,19 +180,6 @@ export function Navbar({ currentView, onNavigate }: NavbarProps) {
           >
             Files
           </button>
-
-          <button
-            type="button"
-            onClick={() => {
-              setOpenMenu(null);
-              onNavigate({ type: 'pricing' });
-            }}
-            className={`hover:text-slate-900 dark:hover:text-white transition-colors whitespace-nowrap shrink-0 py-1 ${
-              currentView.type === 'pricing' ? 'text-violet-600 dark:text-violet-400 font-semibold' : ''
-            }`}
-          >
-            Pricing
-          </button>
         </nav>
 
         {/* Zone 3: Theme switcher + Auth primary action */}
@@ -228,7 +214,7 @@ export function Navbar({ currentView, onNavigate }: NavbarProps) {
                       {firebaseUser.email}
                     </div>
                     <div className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 capitalize">
-                      {userRecord?.plan || 'free'} plan · {userRecord?.role || 'user'}
+                      {userRecord?.role || 'user'} account
                     </div>
                   </div>
                   <button
@@ -251,7 +237,7 @@ export function Navbar({ currentView, onNavigate }: NavbarProps) {
                     className="w-full flex items-center gap-2 px-3 py-2 text-sm text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 rounded-xl"
                   >
                     <UserIcon className="w-4 h-4" />
-                    <span>Account & Billing</span>
+                    <span>Account Settings</span>
                   </button>
                   {userRecord?.role === 'admin' && (
                     <button
@@ -343,16 +329,6 @@ export function Navbar({ currentView, onNavigate }: NavbarProps) {
           >
             File Workspace
           </button>
-          <button
-            type="button"
-            onClick={() => {
-              setMobileOpen(false);
-              onNavigate({ type: 'pricing' });
-            }}
-            className="block w-full text-left px-3 py-2 rounded-lg text-sm font-medium text-slate-800 dark:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-900"
-          >
-            Pricing
-          </button>
           {!firebaseUser && (
             <button
               type="button"
@@ -362,7 +338,7 @@ export function Navbar({ currentView, onNavigate }: NavbarProps) {
               }}
               className="block w-full text-left px-3 py-2 rounded-lg text-sm font-semibold text-violet-600 dark:text-violet-400 hover:bg-slate-100 dark:hover:bg-slate-900"
             >
-              Sign up free
+              Sign up
             </button>
           )}
         </div>

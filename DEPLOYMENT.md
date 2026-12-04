@@ -11,10 +11,9 @@ PDFNova runs a full-stack TypeScript application with:
 
 Configure these in your server secrets / environment (see `.env.example`):
 - `GEMINI_API_KEY`: Server-side Gemini API key (never exposed to browser code).
-- `APP_URL`: Public service URL for checkout redirects.
+- `APP_URL`: Public service URL where the workspace is hosted.
 - `SQL_HOST`, `SQL_DB_NAME`, `SQL_USER`, `SQL_PASSWORD`, `SQL_ADMIN_USER`, `SQL_ADMIN_PASSWORD`: Provided automatically by Cloud SQL integration.
 - `ADMIN_EMAILS` (optional): Comma-separated emails granted admin dashboard access.
-- `STRIPE_SECRET_KEY`, `STRIPE_PRO_PRICE_ID`, `STRIPE_TEAM_PRICE_ID` (optional): Enables live Stripe subscription checkout.
 
 ## Build & Start
 

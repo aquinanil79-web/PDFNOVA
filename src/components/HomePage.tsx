@@ -28,11 +28,6 @@ import type { AppView } from './Navbar';
 interface HomePageProps {
   onNavigate: (view: AppView) => void;
   onQuickUploadFile: (files: File[], targetToolId?: string) => void;
-  pricingConfig: {
-    freePrice: number;
-    proPriceMonthly: number;
-    teamPriceMonthly: number;
-  };
   retentionHours: number;
 }
 
@@ -58,7 +53,6 @@ const FAQS = [
 export function HomePage({
   onNavigate,
   onQuickUploadFile,
-  pricingConfig,
   retentionHours,
 }: HomePageProps) {
   const [searchQuery, setSearchQuery] = useState('');
@@ -499,92 +493,8 @@ export function HomePage({
         </div>
       </section>
 
-      {/* Pricing Summary */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 py-16">
-        <div className="text-center max-w-2xl mx-auto mb-10">
-          <h2 className="font-display text-3xl font-bold text-slate-900 dark:text-white">
-            Transparent plans for individuals and teams
-          </h2>
-          <p className="text-sm text-slate-600 dark:text-slate-400 mt-2">
-            Start with core PDF tools free, or scale batch processing, AI limits, and shared workspaces.
-          </p>
-        </div>
-        <div className="grid md:grid-cols-3 gap-6">
-          {[
-            {
-              name: 'Free',
-              audience: 'For personal documents',
-              price: pricingConfig.freePrice,
-              features: ['Core PDF organize & edit tools', 'Up to 25 MB per file', '20 AI document requests/day', 'Browser-local privacy mode'],
-              cta: 'Start using tools',
-              action: () => onNavigate({ type: 'tool', toolId: 'merge-pdf' }),
-            },
-            {
-              name: 'Pro',
-              audience: 'For heavy workflows',
-              price: pricingConfig.proPriceMonthly,
-              highlight: true,
-              features: ['Up to 200 MB file uploads', 'Batch processing & ZIP export', 'Full OCR & Office conversions', 'Expanded AI analysis quota'],
-              cta: 'View Pro details',
-              action: () => onNavigate({ type: 'pricing' }),
-            },
-            {
-              name: 'Team',
-              audience: 'For shared organizations',
-              price: pricingConfig.teamPriceMonthly,
-              features: ['Shared team workspaces', 'Team member access & admin controls', 'Audit & security logs', 'Highest concurrency limits'],
-              cta: 'View Team details',
-              action: () => onNavigate({ type: 'pricing' }),
-            },
-          ].map((plan) => (
-            <div
-              key={plan.name}
-              className={`rounded-2xl p-6 border flex flex-col justify-between ${
-                plan.highlight
-                  ? 'border-violet-600 bg-white dark:bg-slate-900 shadow-lg'
-                  : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900'
-              }`}
-            >
-              <div>
-                <div className="text-xs font-semibold text-violet-600 dark:text-violet-400">
-                  {plan.audience}
-                </div>
-                <div className="mt-1 flex items-baseline justify-between">
-                  <h3 className="font-display text-xl font-bold text-slate-900 dark:text-white">
-                    {plan.name}
-                  </h3>
-                  <div className="font-mono tabular-nums text-2xl font-bold text-slate-900 dark:text-white">
-                    ${plan.price}
-                    <span className="text-xs font-sans font-normal text-slate-500">/mo</span>
-                  </div>
-                </div>
-                <ul className="mt-5 space-y-2.5 text-sm text-slate-600 dark:text-slate-300">
-                  {plan.features.map((f) => (
-                    <li key={f} className="flex items-start gap-2">
-                      <Check className="w-4 h-4 text-violet-600 shrink-0 mt-0.5" />
-                      <span>{f}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-              <button
-                type="button"
-                onClick={plan.action}
-                className={`mt-6 w-full rounded-xl py-2.5 text-sm font-semibold transition-colors ${
-                  plan.highlight
-                    ? 'bg-violet-600 hover:bg-violet-700 text-white'
-                    : 'border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-900 dark:text-white'
-                }`}
-              >
-                {plan.cta}
-              </button>
-            </div>
-          ))}
-        </div>
-      </section>
-
       {/* FAQ */}
-      <section className="max-w-4xl mx-auto px-4 sm:px-6 pb-16">
+      <section className="max-w-4xl mx-auto px-4 sm:px-6 py-16">
         <h2 className="font-display text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white text-center mb-8">
           Frequently asked questions
         </h2>
@@ -637,9 +547,6 @@ export function HomePage({
             </button>
             <button type="button" onClick={() => onNavigate({ type: 'workspace' })} className="hover:text-slate-900 dark:hover:text-white">
               File Manager
-            </button>
-            <button type="button" onClick={() => onNavigate({ type: 'pricing' })} className="hover:text-slate-900 dark:hover:text-white">
-              Pricing
             </button>
           </div>
           <div className="text-xs text-slate-400">

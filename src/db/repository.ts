@@ -273,14 +273,8 @@ export const DEFAULT_SYSTEM_SETTINGS = {
   aiModel: 'gemini-4-hydrogen',
   retentionHours: 24,
   maxUploadMbFree: 25,
-  maxUploadMbPro: 200,
   dailyJobsFree: 25,
   dailyAiFree: 20,
-  pricing: {
-    freePrice: 0,
-    proPriceMonthly: 14,
-    teamPriceMonthly: 39,
-  },
 };
 
 export async function getSystemSettings(): Promise<typeof DEFAULT_SYSTEM_SETTINGS> {
